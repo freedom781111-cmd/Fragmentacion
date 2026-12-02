@@ -586,7 +586,16 @@
     const body = document.createElement("div");
     body.className = `reader__body reader__body--${fullPost.kind}`;
     body.lang = language;
+    const articleParagraphs = [];
     localized.paragraphs.forEach((paragraph) => {
+      const previous = articleParagraphs[articleParagraphs.length - 1];
+      if (previous && !/[.!?:;”")\\]]$/.test(previous) && /^[a-záéíóúüñ]/.test(paragraph)) {
+        articleParagraphs[articleParagraphs.length - 1] += " " + paragraph;
+      } else {
+        articleParagraphs.push(paragraph);
+      }
+    });
+    articleParagraphs.forEach((paragraph) => {
       const isSectionHeading = /^(?:\\d{1,2}\\.\\s|Referencias bibliográficas|Recursos de consulta)/.test(paragraph);
       const p = document.createElement(isSectionHeading ? "h3" : "p");
       if (isSectionHeading) p.className = "reader__section-title";
