@@ -155,11 +155,15 @@
     if (postCache.has(post.slug)) {
       return { ...post, ...postCache.get(post.slug) };
     }
-    const response = await fetch(postDataUrl(post.slug), { cache: "force-cache" });
+    const response = await fetch(`./data/posts/${post.slug}.json.gz.b64`, { cache: "force-cache" });
     if (!response.ok) {
       throw new Error(`No se pudo cargar ${post.slug}`);
     }
-    const fullPost = { ...post, ...(await response.json()) };
+    const encoded = (await response.text()).trim();
+    const binary = atob(encoded);
+    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+    const decompressed = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    const fullPost = { ...post, ...(JSON.parse(await new Response(decompressed).text())) };
     postCache.set(post.slug, fullPost);
     return fullPost;
   }
@@ -583,7 +587,9 @@
     body.className = `reader__body reader__body--${fullPost.kind}`;
     body.lang = language;
     localized.paragraphs.forEach((paragraph) => {
-      const p = document.createElement("p");
+      const isSectionHeading = /^(?:\\d{1,2}\\.\\s|Referencias bibliográficas|Recursos de consulta)/.test(paragraph);
+      const p = document.createElement(isSectionHeading ? "h3" : "p");
+      if (isSectionHeading) p.className = "reader__section-title";
       p.textContent = paragraph;
       body.appendChild(p);
     });
