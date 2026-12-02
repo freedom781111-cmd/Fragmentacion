@@ -155,15 +155,11 @@
     if (postCache.has(post.slug)) {
       return { ...post, ...postCache.get(post.slug) };
     }
-    const response = await fetch(`./data/posts/${post.slug}.json.gz.b64`, { cache: "force-cache" });
+    const response = await fetch(postDataUrl(post.slug), { cache: "no-cache" });
     if (!response.ok) {
       throw new Error(`No se pudo cargar ${post.slug}`);
     }
-    const encoded = (await response.text()).trim();
-    const binary = atob(encoded);
-    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-    const decompressed = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-    const fullPost = { ...post, ...(JSON.parse(await new Response(decompressed).text())) };
+    const fullPost = { ...post, ...(await response.json()) };
     postCache.set(post.slug, fullPost);
     return fullPost;
   }
@@ -586,16 +582,7 @@
     const body = document.createElement("div");
     body.className = `reader__body reader__body--${fullPost.kind}`;
     body.lang = language;
-    const articleParagraphs = [];
     localized.paragraphs.forEach((paragraph) => {
-      const previous = articleParagraphs[articleParagraphs.length - 1];
-      if (previous && !/[.!?:;”")\\]]$/.test(previous) && /^[a-záéíóúüñ]/.test(paragraph)) {
-        articleParagraphs[articleParagraphs.length - 1] += " " + paragraph;
-      } else {
-        articleParagraphs.push(paragraph);
-      }
-    });
-    articleParagraphs.forEach((paragraph) => {
       const isSectionHeading = /^(?:\\d{1,2}\\.\\s|Referencias bibliográficas|Recursos de consulta)/.test(paragraph);
       const p = document.createElement(isSectionHeading ? "h3" : "p");
       if (isSectionHeading) p.className = "reader__section-title";
