@@ -525,6 +525,14 @@ h1 {
   line-height: inherit;
 }
 
+.reader__body--arte-mirar .reader__section-title {
+  font-family: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
 .reader__body--essay p:first-child::first-letter {
   float: left;
   padding: 0.1rem 0.5rem 0 0;
