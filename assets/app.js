@@ -583,7 +583,7 @@
     body.className = `reader__body reader__body--${fullPost.kind}`;
     body.lang = language;
     localized.paragraphs.forEach((paragraph) => {
-      const isSectionHeading = /^(?:\\d{1,2}\\.\\s|Referencias bibliográficas|Recursos de consulta)/.test(paragraph);
+      const isSectionHeading = /^(?:\d{1,2}\.\s|Referencias bibliográficas|Recursos de consulta)/.test(paragraph);
       const p = document.createElement(isSectionHeading ? "h3" : "p");
       if (isSectionHeading) p.className = "reader__section-title";
       p.textContent = paragraph;
