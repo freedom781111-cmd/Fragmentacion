@@ -580,7 +580,7 @@
     header.appendChild(actions);
 
     const body = document.createElement("div");
-    body.className = `reader__body reader__body--${fullPost.kind}`;
+    body.className = `reader__body reader__body--${fullPost.kind}${post.slug === "el-arte-de-hacer-arte-y-el-olvido-de-mirar" ? " reader__body--arte-mirar" : ""}`;
     body.lang = language;
     localized.paragraphs.forEach((paragraph) => {
       const isSectionHeading = /^(?:\d{1,2}\.\s|Referencias bibliográficas|Recursos de consulta)/.test(paragraph);
