@@ -517,6 +517,14 @@ h1 {
   margin-bottom: 1.2rem;
 }
 
+.reader__body .reader__section-title {
+  margin: 2rem 0 0.8rem;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  line-height: inherit;
+}
+
 .reader__body--essay p:first-child::first-letter {
   float: left;
   padding: 0.1rem 0.5rem 0 0;
